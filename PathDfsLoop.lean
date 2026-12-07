@@ -74,6 +74,28 @@ public theorem slotAddr_lt_slotSize (stackBase : ℕ) {off p : ℕ}
   unfold slotAddr
   omega
 
+/-- Successor: `slotAddr stackBase (off + 1) p = slotAddr stackBase off p + 1`. The
+slot increases cell-by-cell, so the next field in the same frame is one cell
+further. -/
+public theorem slotAddr_succ (stackBase : ℕ) {off p : ℕ} :
+    slotAddr stackBase (off + 1) p = slotAddr stackBase off p + 1 := by
+  unfold slotAddr
+  ring
+
+/-- Next frame: `slotAddr stackBase off (p + 1) = slotAddr (stackBase + slotSize) off p`.
+Equivalent to sliding the stack base forward by one slot when the stack pointer
+increments after a `push` operation. -/
+public theorem slotAddr_nextFrame (stackBase : ℕ) {off p : ℕ} :
+    slotAddr stackBase off (p + 1) = slotAddr (stackBase + slotSize) off p := by
+  unfold slotAddr
+  ring
+
+/-- Distinct field addresses are distinct cells. -/
+public theorem slotAddr_injective (stackBase : ℕ) {off₁ off₂ p : ℕ}
+    (h : off₁ ≠ off₂) : slotAddr stackBase off₁ p ≠ slotAddr stackBase off₂ p := by
+  unfold slotAddr
+  omega
+
 /-! ## The base case: a single frame with empty todo, emit `acc` -/
 
 /-- A no-op code snippet — the `done` shape of the walk takes zero steps. -/
