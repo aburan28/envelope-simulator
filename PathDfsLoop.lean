@@ -141,6 +141,16 @@ public theorem walkSteps_zero_s (m gateCount : ℕ) :
   unfold walkSteps
   ring
 
+/-- Monotone in `stepsPerOp`: a higher `stepsPerOp` strictly increases (or
+keeps equal) the bound. -/
+public theorem walkSteps_mono_s (m gateCount s1 s2 : ℕ) (h : s1 ≤ s2) :
+    walkSteps m gateCount s1 ≤ walkSteps m gateCount s2 := by
+  unfold walkSteps
+  -- walkSteps is `gateCount * (2^m + 1) * s`. `Nat.mul_le_mul_left k (a ≤ b)`
+  -- lifts `a ≤ b` to `k * a ≤ k * b`, which directly yields the goal when
+  -- `k = gateCount * (2 ^ m + 1)`.
+  exact Nat.mul_le_mul_left (gateCount * (2 ^ m + 1)) h
+
 /-! ## The push operation — `Code` definition (M3 sub-piece)
 
 The walker's push step persists the top frame's working registers to
