@@ -296,6 +296,29 @@ step. 2 atoms: one `.aadd faccAp (.reg leafAddend)` and one
     , .atom (.asub ftodoCount (.lit 1)) ]
   ops.foldr (fun x acc => .seq x acc) .skip
 
+/-- `leafWrite`: the leaf operation's write set. `leafCode` writes two
+registers — `faccAp` (with `+= leafAddend`) and `ftodoCount` (with
+`-= 1`). Constructed via `Crypto.Asm.cells`: 2-element address set,
+empty data/mem sets. At 1+1 = 2 writes, the membership facts
+(`leafWrite_faccAp_mem`, `leafWrite_ftodoCount_mem`) close cleanly via
+the same `Crypto.Asm.addr_mem_cells` chain that `pushWrite` uses. -/
+public def leafWrite (faccAp ftodoCount : ℕ) : WriteSet :=
+  ⟨Crypto.Asm.cells ∅ {faccAp, ftodoCount} ∅, 0⟩
+
+/-- `faccAp` is a register in `leafWrite`'s `cells`. -/
+public theorem leafWrite_faccAp_mem (faccAp ftodoCount : ℕ) :
+    (Storage.addr, faccAp) ∈ (leafWrite faccAp ftodoCount).cells := by
+  unfold leafWrite
+  exact (Crypto.Asm.addr_mem_cells).mpr
+    (by simp [Set.mem_insert_iff, Set.mem_singleton_iff])
+
+/-- `ftodoCount` is a register in `leafWrite`'s `cells`. -/
+public theorem leafWrite_ftodoCount_mem (faccAp ftodoCount : ℕ) :
+    (Storage.addr, ftodoCount) ∈ (leafWrite faccAp ftodoCount).cells := by
+  unfold leafWrite
+  exact (Crypto.Asm.addr_mem_cells).mpr
+    (by simp [Set.mem_insert_iff, Set.mem_singleton_iff])
+
 #print axioms reaches_done
 
 end Envelope.DfsLoop
