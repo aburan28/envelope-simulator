@@ -200,6 +200,24 @@ public theorem pushWrite_stkAddr_mem (stackBase stkPtr : ℕ) :
   unfold pushWrite
   exact (Crypto.Asm.addr_mem_cells).mpr (Set.mem_singleton stkPtr)
 
+/-- `popCode` — writes the current top frame's `faccAp / faccAn /
+faccBp / faccBn / fk` to a 5-cell result block at `rAddr..rAddr+4`
+and decrements `stkPtr`. The surrounding walk body is responsible
+for reloading the new top frame's working registers from the previous slot
+and integrating the result-block amplitudes into the new top frame's
+`acc`. 6 atoms: five `.acopy` writes + one `.asub stkPtr` decrement. -/
+@[expose] public def popCode
+    (stkPtr faccAp faccAn faccBp faccBn fk rAddr : ℕ)
+    : Code Empty Empty :=
+  let ops : List (Code Empty Empty) :=
+    [ .atom (.acopy rAddr          (.reg faccAp))
+    , .atom (.acopy (rAddr + 1)    (.reg faccAn))
+    , .atom (.acopy (rAddr + 2)    (.reg faccBp))
+    , .atom (.acopy (rAddr + 3)    (.reg faccBn))
+    , .atom (.acopy (rAddr + 4)    (.reg fk))
+    , .atom (.asub stkPtr (.lit 1)) ]
+  ops.foldr (fun x acc => .seq x acc) .skip
+
 #print axioms reaches_done
 
 end Envelope.DfsLoop
