@@ -175,6 +175,31 @@ surrounding walk body to initialize. -/
     , .atom (.aadd stkPtr (.lit 1)) ]
   ops.foldr (fun x acc => .seq x acc) .skip
 
+/-- The push operation's write set: 9 memory cells (the persisted
+top-frame fields at slot `stkPtr`) plus the stack-pointer register.
+Encoded via `Crypto.Asm.cells` so its membership facts reduce to the
+existing `Crypto.Asm.addr_mem_cells`. The 9 specific memory-cell
+memberships are left to `simp` + `decide` in the writing of
+`reaches_push` proper — they're not 9 case-matches here because this
+helper lemma stays small. -/
+public def pushWrite (stackBase stkPtr : ℕ) : WriteSet :=
+  ⟨Crypto.Asm.cells ∅ {stkPtr}
+    { slotAddr stackBase slotGi stkPtr
+    , slotAddr stackBase slotBAddr stkPtr
+    , slotAddr stackBase slotTodoCount stkPtr
+    , slotAddr stackBase slotTodoBase stkPtr
+    , slotAddr stackBase slotAccAp stkPtr
+    , slotAddr stackBase slotAccAn stkPtr
+    , slotAddr stackBase slotAccBp stkPtr
+    , slotAddr stackBase slotAccBn stkPtr
+    , slotAddr stackBase slotK stkPtr }, 0⟩
+
+/-- The stack-pointer register's cell is in `pushWrite stackBase stkPtr`. -/
+public theorem pushWrite_stkAddr_mem (stackBase stkPtr : ℕ) :
+    (Storage.addr, stkPtr) ∈ (pushWrite stackBase stkPtr).cells := by
+  unfold pushWrite
+  exact (Crypto.Asm.addr_mem_cells).mpr (Set.mem_singleton stkPtr)
+
 #print axioms reaches_done
 
 end Envelope.DfsLoop
