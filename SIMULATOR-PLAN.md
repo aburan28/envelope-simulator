@@ -246,11 +246,23 @@ basis word and one partial sum per gate, then `Amp.halfTest` on the exact weight
       `walkSteps_self_le` as the trivially-closed envelope).
 
     Compiles clean (`0 issues`, `0 sorryAx`; axiom baseline
-    `[propext, Classical.choice, Quot.sound]`). The remaining M3 sub-pieces
-    are `reaches_push` (lift `PathDfs.lean::resume_push` through the
-    atom-level push), `leafCode` + `popCode`, the `walkLoop`
-    orchestrator, and the `reaches_pathWalk` main theorem — each multi-piece
-    and out of scope for this commit.
+    `[propext, Classical.choice, Quot.sound]`). Walk-op `Code`
+    definitions now complete for `doneCode` / `pushCode` /
+    `popCode` / `leafCode` (the third landed in `50331a6`); walk-op
+    `WriteSet` definitions: `pushWrite` only (`a77b563`). Bound
+    arithmetic on `walkSteps` is now complete
+    (`walkSteps_self_le` + zero-trivials `walkSteps_zero_g` /
+    `walkSteps_zero_s` + monotone-in-each-cost-factor
+    `walkSteps_mono_s` / `walkSteps_mono_m` / `walkSteps_mono_g`),
+    sufficient for the future step-bound assembly in
+    `reaches_pathWalk`.
+
+    The remaining M3 sub-pieces are: `reaches_push` (lift
+    `PathDfs.lean::resume_push` through the atom-level push) and
+    corresponding `reaches_pop` / `reaches_leaf`; the `walkLoop`
+    outer orchestrator (`Code.while`/`.whileNot` with all four
+    shapes); and the `reaches_pathWalk` main theorem. Each is
+    multi-piece.
 - **M2**: reading the gate list from the description words.
 - **M3**: the depth-first sum with an explicit stack; one bounded loop whose count is at most
   `2 ^ poly`.
