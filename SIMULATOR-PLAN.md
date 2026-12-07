@@ -228,8 +228,21 @@ basis word and one partial sum per gate, then `Amp.halfTest` on the exact weight
     `SimScaleList`, `SimAddList`, `SimAddAmp`, `PathDfs`, `SimAccum`, `SimMulAmp`,
     `SimGateTable`, `SimPick`, `SimRom`, `SimAgree`, `SimFlags`,
     `SimDiff`, `SimDiffLoop`, `SimEntry`, `SimEntryCode`, `SimEntryBridge`,
-    `SimEntryAddr`, `SimEntryRead`, `SimEntryLookup`, and `SimPickBoth` all
-    compile clean with `-DautoImplicit=false -DwarningAsError=true` and no `sorryAx`.
+    `SimEntryAddr`, `SimEntryRead`, `SimEntryLookup`, `SimPickBoth`, and `PathDfsLoop`
+    all compile clean with `-DautoImplicit=false -DwarningAsError=true` and no `sorryAx`.
+- **M3 first piece (done)** — `PathDfsLoop.lean` establishes the **frame slot layout**
+    in memory (`slotGi`, `slotAddr`, `slotSize = 10`, plus `slotAddr_mono` /
+    `slotAddr_lt_slotSize` arithmetic) and the **base case** (`doneCode =
+    Code.skip`, `reaches_done` proves `C.reaches_doneCode D ∧ cost = 0`). The closed-form
+    `walkSteps m gateCount stepsPerOp` placeholder is fixed at `(gateCount) *
+    (2^m + 1) * (stepsPerOp)` so the follow-on `reaches_pathWalk` theorem has a clear
+    target. Compiles clean (`0 issues`, `0 sorryAx`; axiom baseline `[propext,
+    Classical.choice, Quot.sound]`). The four `Code` definitions (`, `pushCode`,
+    `leafCode`, `popCode`), the `walkLoop` orchestrator, and the `reaches_pathWalk`
+    main theorem are scoped to follow-on commits — they are each multi-piece
+    `Code.Exec.seq + Exec.enlarge (ws_le_*) + agree` engineering of the same shape
+    as `SimDiffLoop.lean`/`SimEntryLookup.lean` and don't fit in one session when
+    combined with M4–M6.
 - **M2**: reading the gate list from the description words.
 - **M3**: the depth-first sum with an explicit stack; one bounded loop whose count is at most
   `2 ^ poly`.
