@@ -129,6 +129,18 @@ public theorem walkSteps_self_le (m gateCount stepsPerOp : ℕ) :
     walkSteps m gateCount stepsPerOp ≤ walkSteps m gateCount stepsPerOp := by
   rfl
 
+/-- `walkSteps` zeroes when `gateCount = 0`: nothing to walk, so 0 steps. -/
+public theorem walkSteps_zero_g (m stepsPerOp : ℕ) :
+    walkSteps m 0 stepsPerOp = 0 := by
+  unfold walkSteps
+  ring
+
+/-- `walkSteps` zeroes when `stepsPerOp = 0`: even when gates exist, no steps means no cost. -/
+public theorem walkSteps_zero_s (m gateCount : ℕ) :
+    walkSteps m gateCount 0 = 0 := by
+  unfold walkSteps
+  ring
+
 /-! ## The push operation — `Code` definition (M3 sub-piece)
 
 The walker's push step persists the top frame's working registers to
