@@ -172,6 +172,22 @@ public theorem walkSteps_mono_m (m1 m2 gateCount s : ℕ) (h : m1 ≤ m2) :
   -- `Nat.mul_le_mul_right k (n ≤ m) : k * n ≤ k * m`.
   exact Nat.mul_le_mul_right s hmids
 
+/-- Monotone in `gateCount`: more gates (or any other input) strictly
+`≥`-increases (or keeps equal) the bound. The right-multiplier
+`(2^m + 1) * s` is nonneg, so `Nat.mul_le_mul_right` lifts `g1 ≤ g2`
+across `* g1` and `* g2`. After unfold, the goal is parsed left-
+associative as `(g1 * (2^m+1)) * s ≤ ...`; one `rw [Nat.mul_assoc]`
+re-parses each side as `g1 * ((2^m+1) * s)`. -/
+public theorem walkSteps_mono_g (m g1 g2 s : ℕ) (h : g1 ≤ g2) :
+    walkSteps m g1 s ≤ walkSteps m g2 s := by
+  unfold walkSteps
+  -- `rw [Nat.mul_assoc]` rewrites both sides from `(a * b) * c` to
+  -- `a * (b * c)`. Then `Nat.mul_le_mul_right` lifts `g1 ≤ g2`.
+  rw [Nat.mul_assoc, Nat.mul_assoc]
+  -- `Nat.mul_le_mul_right k (n ≤ m) : k * n ≤ k * m`: first arg is the
+  -- nonneg multiplier `k` = `(2^m + 1) * s`; second arg is `g1 ≤ g2`.
+  exact Nat.mul_le_mul_right ((2 ^ m + 1) * s) h
+
 /-! ## The push operation — `Code` definition (M3 sub-piece)
 
 The walker's push step persists the top frame's working registers to
