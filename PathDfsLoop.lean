@@ -151,6 +151,27 @@ public theorem walkSteps_mono_s (m gateCount s1 s2 : ℕ) (h : s1 ≤ s2) :
   -- `k = gateCount * (2 ^ m + 1)`.
   exact Nat.mul_le_mul_left (gateCount * (2 ^ m + 1)) h
 
+/-- Monotone in `m`: a higher `2-power bound` strictly increases (or keeps
+equal) the walk-step bound. The multiplier `2^m + 1` is monotone in `m`
+by `Nat.pow_le_pow_right : (1 ≤ b) → x ≤ y → b^x ≤ b^y`.
+Then lifting `2^m1 + 1 ≤ 2^m2 + 1` through multiplication by `s` and
+`gateCount` via `Nat.mul_le_mul_right` and `Nat.mul_le_mul_left`. -/
+public theorem walkSteps_mono_m (m1 m2 gateCount s : ℕ) (h : m1 ≤ m2) :
+    walkSteps m1 gateCount s ≤ walkSteps m2 gateCount s := by
+  unfold walkSteps
+  -- lift `m1 ≤ m2` to `2^m1 ≤ 2^m2` (base 2 ≥ 1, decided with omega).
+  have hbase : (1 : ℕ) ≤ 2 := by omega
+  have h2pow : 2 ^ m1 ≤ 2 ^ m2 := Nat.pow_le_pow_right hbase h
+  -- lift `2^m1 ≤ 2^m2` to `2^m1 + 1 ≤ 2^m2 + 1`.
+  have h2pow_succ : 2 ^ m1 + 1 ≤ 2 ^ m2 + 1 := Nat.succ_le_succ h2pow
+  -- pull `gateCount` out front: `gateCount * (2^m1+1) ≤ gateCount * (2^m2+1)`.
+  -- `Nat.mul_le_mul_left k (a ≤ b) : k * a ≤ k * b`.
+  have hmids : gateCount * (2 ^ m1 + 1) ≤ gateCount * (2 ^ m2 + 1) :=
+    Nat.mul_le_mul_left gateCount h2pow_succ
+  -- pull `s` out: `(gateCount * (2^m1+1)) * s ≤ (gateCount * (2^m2+1)) * s`.
+  -- `Nat.mul_le_mul_right k (n ≤ m) : k * n ≤ k * m`.
+  exact Nat.mul_le_mul_right s hmids
+
 /-! ## The push operation — `Code` definition (M3 sub-piece)
 
 The walker's push step persists the top frame's working registers to
