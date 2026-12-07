@@ -129,6 +129,52 @@ public theorem walkSteps_self_le (m gateCount stepsPerOp : ℕ) :
     walkSteps m gateCount stepsPerOp ≤ walkSteps m gateCount stepsPerOp := by
   rfl
 
+/-! ## The push operation — `Code` definition (M3 sub-piece)
+
+The walker's push step persists the top frame's working registers to
+memory (slot `stkPtr`), bumps `stkPtr`, and the walkLoop's surrounding
+body is responsible for initializing the new-top-frame's working
+registers from the popped `b'` and the next gate's description. We split
+the persistence + bump into a `Code Empty Empty` here, so the surrounding
+walk body orchestrates the new-frame setup.
+
+The register convention:
+
+* **Top-frame working registers** (held while the operation is in flight):
+  `fgi, fbAddr, ftodoCount, ftodoBase, faccAp, faccAn, faccBp, faccBn, fk`
+  (the nine `slot*` field values, except `slotResultAddr` which is
+  data-only).
+* **Stack pointer**: `stkPtr` (single register).
+
+These registers are disjoint from the diff-loop scratch `[a, b, n, sk, t, e, u1,
+u2]`, the pickBoth scratch `[u, a, t]`, and the entry-read scratch `[e, t, a, f]`.
+
+The body is a `List.foldr` over ten `Code Empty Empty` atoms: nine `.acopy`
+writes persisting the old frame to memory (per-field, in
+`slotGi`/`slotBAddr`/`slotTodoCount`/`slotTodoBase`/`slotAccAp`/`slotAccAn`/
+`slotAccBp`/`slotAccBn`/`slotK` order), and a final `.aadd stkPtr (.lit 1)`
+that bumps `stkPtr`. The `foldr` baseline is `.skip` (a 0-step no-op) so the
+chain's rightmost body doesn't have to know how many atoms precede it. -/
+
+/-- Persists the top frame to memory at slot `stkPtr` and increments the
+stack pointer. The new top frame's working registers are left to the
+surrounding walk body to initialize. -/
+@[expose] public def pushCode
+    (stackBase stkPtr fgi fbAddr ftodoCount ftodoBase faccAp faccAn faccBp faccBn fk : ℕ)
+    : Code Empty Empty :=
+  let ops : List (Code Empty Empty) :=
+    [ .atom (.acopy (slotAddr stackBase slotGi         stkPtr) (.reg fgi))
+    , .atom (.acopy (slotAddr stackBase slotBAddr      stkPtr) (.reg fbAddr))
+    , .atom (.acopy (slotAddr stackBase slotTodoCount  stkPtr) (.reg ftodoCount))
+    , .atom (.acopy (slotAddr stackBase slotTodoBase   stkPtr) (.reg ftodoBase))
+    , .atom (.acopy (slotAddr stackBase slotAccAp      stkPtr) (.reg faccAp))
+    , .atom (.acopy (slotAddr stackBase slotAccAn      stkPtr) (.reg faccAn))
+    , .atom (.acopy (slotAddr stackBase slotAccBp      stkPtr) (.reg faccBp))
+    , .atom (.acopy (slotAddr stackBase slotAccBn      stkPtr) (.reg faccBn))
+    , .atom (.acopy (slotAddr stackBase slotK          stkPtr) (.reg fk))
+    , .atom (.aadd stkPtr (.lit 1)) ]
+  ops.foldr (fun x acc => .seq x acc) .skip
+
 #print axioms reaches_done
 
 end Envelope.DfsLoop
