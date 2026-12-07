@@ -319,6 +319,23 @@ public theorem leafWrite_ftodoCount_mem (faccAp ftodoCount : ℕ) :
   exact (Crypto.Asm.addr_mem_cells).mpr
     (by simp [Set.mem_insert_iff, Set.mem_singleton_iff])
 
+/-- `popWrite`: the pop operation's write set. `popCode` writes the
+current top frame's `faccAp / faccAn / faccBp / faccBn / fk` to a
+5-cell result block at `rAddr..rAddr+4` and decrements `stkPtr`. So
+`popWrite` = 1 register (`stkPtr`) + 5 memory cells in
+`{rAddr..rAddr+4}`. 6 cells total. Constructed via `Crypto.Asm.cells`
+analogously to `pushWrite`. -/
+public def popWrite (stkPtr rAddr : ℕ) : WriteSet :=
+  ⟨Crypto.Asm.cells ∅ {stkPtr}
+    { rAddr, rAddr + 1, rAddr + 2, rAddr + 3, rAddr + 4 }, 0⟩
+
+/-- `stkPtr` is a register in `popWrite`'s `cells`. -/
+public theorem popWrite_stkPtr_mem (stkPtr rAddr : ℕ) :
+    (Storage.addr, stkPtr) ∈ (popWrite stkPtr rAddr).cells := by
+  unfold popWrite
+  exact (Crypto.Asm.addr_mem_cells).mpr
+    (by simp [Set.mem_singleton_iff])
+
 #print axioms reaches_done
 
 end Envelope.DfsLoop
