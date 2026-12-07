@@ -1,0 +1,87 @@
+# Lean build artifacts
+*.olean
+*.olean.private
+*.olean.server
+*.ir
+*.ir.sig
+
+# Lean per-file output logs
+*.out
+
+# Lean / lake lock & cache
+.lake/
+lake-manifest.json
+
+# Per-file process / pipe artifacts
+*.dylib
+*.lock
+
+# OS / editor scratch
+.DS_Store
+__pycache__/
+*.pyc
+*.tmp
+*.log
+
+# Unrelated intermediate audit scripts in this scratch dir
+audit_*.lean
+audit_machine.lean
+audit_solution.lean
+audit3.lean
+audit_all.lean
+bridge*.lean
+bvtest.lean
+challenge_test.lean
+check_*.lean
+check.lean
+check0-9.lean
+chk*.lean
+door*.lean
+find_*.lean
+find2.lean
+gate_block.lean
+gate_scratch.lean
+helper_block.lean
+logtest.lean
+machine_scratch.lean
+pop_test.lean
+probe_*.lean
+probe_ms.lean
+probe_ring*.lean
+probe_single.lean
+probe_sqrt*.lean
+probe_t.lean
+probe1.lean
+probe2.lean
+probe3.lean
+probe4.lean
+probe5.lean
+probe6.lean
+probe7.lean
+probe8.lean
+space_scratch.lean
+spelled_scratch.lean
+substtest.lean
+sumprob_scratch.lean
+TestAP.lean
+TestAP2.lean
+TestIte.lean
+TestLit.lean
+TestMem.lean
+TestND.lean
+TestSub.lean
+trace_axioms.lean
+a1threshold.lean
+
+# Local scratch subdirectory created during this session's
+# ad-hoc Python probe runs
+_scratch/
+
+# Lean debug-dump capturing the bridge-fix attempt history
+SimPickBoth_v2.*
+SimPickBoth_v3.*
+
+# Keep the formal proof modules and the plan
+!*.lean
+!SIMULATOR-PLAN.md
+!build.sh
