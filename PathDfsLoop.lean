@@ -277,6 +277,25 @@ and integrating the result-block amplitudes into the new top frame's
     , .atom (.asub stkPtr (.lit 1)) ]
   ops.foldr (fun x acc => .seq x acc) .skip
 
+/-- `leafCode` — tick the current frame's `todo` counter and update
+`faccAp` by a register-loaded placeholder representing
+`g(b, b') * v(b')`. When the frame's `todo = b' :: td` and `gs = []`,
+the leaf step transforms the frame to
+`{ fr with todo := td, acc := fr.acc + fr.g fr.b b' * v b' }`.
+The `g(b, b')` and `v(b')` lookups + multiplication are pre-orchestrated
+by the surrounding `walkLoop` (which loads them into the
+`leafAddend` register before this `Code` runs); this `Code` is
+the minimal "do the add + tick the counter" fragment for the leaf
+step. 2 atoms: one `.aadd faccAp (.reg leafAddend)` and one
+`.asub ftodoCount (.lit 1)`. -/
+@[expose] public def leafCode
+    (faccAp ftodoCount leafAddend : ℕ)
+    : Code Empty Empty :=
+  let ops : List (Code Empty Empty) :=
+    [ .atom (.aadd faccAp (.reg leafAddend))
+    , .atom (.asub ftodoCount (.lit 1)) ]
+  ops.foldr (fun x acc => .seq x acc) .skip
+
 #print axioms reaches_done
 
 end Envelope.DfsLoop
