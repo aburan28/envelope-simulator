@@ -336,6 +336,13 @@ public theorem popWrite_stkPtr_mem (stkPtr rAddr : ℕ) :
   exact (Crypto.Asm.addr_mem_cells).mpr
     (by simp [Set.mem_singleton_iff])
 
+/-- `rAddr` is a memory cell in `popWrite`'s `cells`. -/
+public theorem popWrite_rAddr_mem (stkPtr rAddr : ℕ) :
+    (Storage.mem, rAddr) ∈ (popWrite stkPtr rAddr).cells := by
+  unfold popWrite
+  exact (Crypto.Asm.mem_mem_cells).mpr
+    (by simp [Set.mem_insert_iff, Set.mem_singleton_iff])
+
 #print axioms reaches_done
 
 end Envelope.DfsLoop
