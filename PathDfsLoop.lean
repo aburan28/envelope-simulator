@@ -343,6 +343,18 @@ public theorem popWrite_rAddr_mem (stkPtr rAddr : ℕ) :
   exact (Crypto.Asm.mem_mem_cells).mpr
     (by simp [Set.mem_insert_iff, Set.mem_singleton_iff])
 
+/-- Parameterized cell-membership for `popWrite` — covers all 5
+result-block cells at once. Disjunction-form hypothesis: `off` is
+one of `rAddr..rAddr+4`. The future `reaches_pop` proof attaches
+this lemma at each `.acopy` atom's `WritesInside` position with the
+appropriate disjunct resolved to one of the 5 specific offsets. -/
+public theorem popWrite_mem_idx (stkPtr rAddr off : ℕ)
+    (h : off = rAddr ∨ off = rAddr + 1 ∨ off = rAddr + 2 ∨ off = rAddr + 3 ∨ off = rAddr + 4) :
+    (Storage.mem, off) ∈ (popWrite stkPtr rAddr).cells := by
+  unfold popWrite
+  exact (Crypto.Asm.mem_mem_cells).mpr
+    (by simp [Set.mem_insert_iff, Set.mem_singleton_iff, h])
+
 #print axioms reaches_done
 
 end Envelope.DfsLoop
