@@ -355,6 +355,19 @@ public theorem popWrite_mem_idx (stkPtr rAddr off : ℕ)
   exact (Crypto.Asm.mem_mem_cells).mpr
     (by simp [Set.mem_insert_iff, Set.mem_singleton_iff, h])
 
+/-- Parameterized cell-membership for `pushWrite` — covers all 9
+persistence-slot cells at once. Disjunction-form hypothesis: `off`
+is one of the 9 slot field offsets `slotGi / slotBAddr /
+slotTodoCount / slotTodoBase / slotAccAp / slotAccAn / slotAccBp /
+slotAccBn / slotK`. -/
+public theorem pushWrite_mem_off (stackBase stkPtr off : ℕ)
+    (h : off = slotGi ∨ off = slotBAddr ∨ off = slotTodoCount ∨ off = slotTodoBase
+     ∨ off = slotAccAp ∨ off = slotAccAn ∨ off = slotAccBp ∨ off = slotAccBn
+     ∨ off = slotK) :
+    (Storage.mem, slotAddr stackBase off stkPtr) ∈ (pushWrite stackBase stkPtr).cells := by
+  simp [pushWrite, Crypto.Asm.mem_mem_cells,
+        Set.mem_insert_iff, Set.mem_singleton_iff, slotAddr, h] 
+
 #print axioms reaches_done
 
 end Envelope.DfsLoop
