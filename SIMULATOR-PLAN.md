@@ -471,6 +471,45 @@ proved by hand with `Code.Reaches.whileNot`, lifted with `Code.Exec.runs`, and c
 half of the low-level route works in practice: a loop invariant, a step count, and the space
 certificate. It is not part of the simulator.
 
+## ECDLP / HECDLP direction (parallel development arc)
+
+Beyond the `Machine.BQP ⊆ Machine.PSPACE` / `Envelope.ExactSim`
+arc, this repo has a parallel documentation-only arc on the
+hyperelliptic / elliptic-curve discrete-log problem family.
+Five files in `/-! ... -/` doc-only form (no proven Lean code
+beyond Type signatures in comments):
+
+* `ECDLP_Prime.lean` — genus 1 elliptic curve DLP. Short-
+  Weierstrass form `y² = x³ + a·x + b` over `F_p`, discriminant
+  `Δ ≠ 0` non-singular, Pollard-rho `O(√p)` floor, curve
+  catalogue (secp256k1, Curve25519, P-256, BrainpoolP256).
+* `ECDLP_CDH.lean` — Computational Diffie-Hellman on `E(F_p)`.
+  The "Diffie-Hellman inversion" problem. `CDH ⪯ ECDLP` trivial;
+  the converse is the Gap-DH conjecture.
+* `ECDLP_DDH.lean` — Decisional Diffie-Hellman on `E(F_p)`.
+  Hardness hierarchy: `DDH ⪯ CDH ⪯ ECDLP`. The converse
+  `DDH ⪰ ECDLP` is **provably false in general** per Shoup
+  1997 — pairing-friendly curves (BN254, BLS12-381) break DDH.
+  Standard Weierstrass curves are not pairing-friendly.
+* `HECDLP.lean` — genus 2..5 hyperelliptic curve DLP on `F_p`.
+  Index-calculus surface (Semaev / Thériault / Gaudry-Diem).
+  Current records (per `triage_hec.md`) show same-field
+  collectors at-or-above rho across the v3 arms; the only
+  sub-rho is plane-quartic N4 on GHS-weak.
+* `HECDLP_Cover.lean` — cover-splitting theorem statement on
+  `J(C)(F_q)`. `J(C) ~ J(C') × Prym(f)` (Poincaré reducibility).
+  When `G ⊂ J(C)(F_q)` is prime-order, `G` reduces to a
+  prime-order subgroup of either `J(C')` or `Prym(f)`. The
+  dimension-lowering route is documented in
+  `hecdlp_covers_genus2-5.md`.
+
+All five build clean (`exit 0`, `0 issues`, `0 sorryAx`) — they're
+doc-only and have no Lean imports. The actual formalization
+(Weierstrass group operation, Mumford representation, Cantor group
+law, Prym splitting) is queued behind Mathlib4's
+`Mathlib.AlgebraicGeometry.EllipticCurve.*` becoming accessible
+to the local `formal-math/lattices` checkout.
+
 ## 6. Honest estimate
 
 Weeks to months of focused work, in this order of magnitude: the interpreter cited above is one
