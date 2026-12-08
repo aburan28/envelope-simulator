@@ -249,7 +249,17 @@ basis word and one partial sum per gate, then `Amp.halfTest` on the exact weight
     `[propext, Classical.choice, Quot.sound]`). Walk-op `Code`
     definitions now complete for `doneCode` / `pushCode` /
     `popCode` / `leafCode` (the third landed in `50331a6`); walk-op
-    `WriteSet` definitions: `pushWrite` only (`a77b563`). Bound
+    `WriteSet` definitions now complete for all four:
+    `pushWrite` (`a77b563`, 9 persistence cells + stkPtr register),
+    `popWrite` (`718eb80`, 5 result-block cells + stkPtr register),
+    `leafWrite` (`5af5535`, faccAp + ftodoCount registers). Per-op
+    cell-membership lemmas parameterised: `pushWrite_mem_off`
+    (`721ccf6`, single disjunction-form lemma covers all 9 push
+    persistence cells), `popWrite_mem_idx` (`ed91f67`, single
+    disjunction-form lemma covers all 5 pop result-block cells);
+    plus individual register-side lemmas
+    `pushWrite_stkAddr_mem` / `leafWrite_faccAp_mem` /
+    `leafWrite_ftodoCount_mem` / `popWrite_stkPtr_mem`. Bound
     arithmetic on `walkSteps` is now complete
     (`walkSteps_self_le` + zero-trivials `walkSteps_zero_g` /
     `walkSteps_zero_s` + monotone-in-each-cost-factor
@@ -257,12 +267,13 @@ basis word and one partial sum per gate, then `Amp.halfTest` on the exact weight
     sufficient for the future step-bound assembly in
     `reaches_pathWalk`.
 
-    The remaining M3 sub-pieces are: `reaches_push` (lift
-    `PathDfs.lean::resume_push` through the atom-level push) and
-    corresponding `reaches_pop` / `reaches_leaf`; the `walkLoop`
-    outer orchestrator (`Code.while`/`.whileNot` with all four
-    shapes); and the `reaches_pathWalk` main theorem. Each is
-    multi-piece.
+    The remaining M3 sub-pieces are: `reaches_push` /
+    `reaches_pop` / `reaches_leaf` (per-operation `Reaches`
+    proofs lifting `PathDfs.lean`'s `resume_push` /
+    `resume_pop` / `resume_leaf` through the atom-level
+    operations); the `walkLoop` outer orchestrator
+    (`Code.while`/`.whileNot` with all four shapes); and the
+    `reaches_pathWalk` main theorem. Each is multi-piece.
 - **M2**: reading the gate list from the description words.
 - **M3**: the depth-first sum with an explicit stack; one bounded loop whose count is at most
   `2 ^ poly`.
