@@ -135,3 +135,31 @@ sources are *not* mirrored here — only the simulator's own files. If
 you need the upstream `Envelope.ExactSim` statement or the
 `machine_bqp_subset_pspace` step, those live in
 `anthropics/formal-math/lattices`.
+
+## ECDLP / HECDLP direction (new)
+
+Beyond the `Machine.BQP ⊆ Machine.PSPACE` simulator arc, this
+repo also carries **problem-statement scaffolds** for parallel
+cryptographic-hardness assumptions:
+
+* [`ECDLP_Prime.lean`](ECDLP_Prime.lean) — elliptic curve DLP
+  over a prime field `F_p` (genus 1). Short-Weierstrass form,
+  discriminant non-singular condition, classical `O(√p)` Pollard-rho
+  floor, catalogue of standard curves (secp256k1, Curve25519,
+  P-256, BrainpoolP256). Future Lemma work: import Mathlib4's
+  `Mathlib.AlgebraicGeometry.EllipticCurve.*` for actual group
+  structure.
+* [`HECDLP.lean`](HECDLP.lean) — hyperelliptic curve DLP over
+  `F_p` for genus 2..5 Jacobians. Companion to
+  `hecdlp_covers_genus2-5.md` (cover-splitting theorem, Prym
+  dimension-lowering route). The reachable formal chain there
+  is genus-general but the audit (`triage_hec.md`) shows
+  same-field collectors are all at-or-above rho across the
+  current v3 arms.
+
+Both files are doc-only `/-! ... -/` blocks at this stage —
+they state scope and connections to upstream Mathlib formalizations
+without attempting the proof. Full Lean formalization of the
+Weierstrass group operation, Mumford representation, and Cantor's
+group law are queued behind the Mathlib4 elliptic-curve library
+becoming accessible to the local toolchain.
