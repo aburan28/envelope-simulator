@@ -63,4 +63,18 @@ public theorem secp256k1_G_on_curve :
       (secp256k1_G_x * secp256k1_G_x * secp256k1_G_x + secp256k1_b) % secp256k1_p := by
   native_decide
 
+/-- The secp256k1 group order `n` — i.e., the number of
+`E(F_p)`-points for the standard secp256k1 curve. The standard
+published constant (SEC 2 / ANSI X9.62 §5.1.1). -/
+public def secp256k1_n : Nat :=
+  0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+
+/-- The Hasse bound for secp256k1: `#E(F_p)` differs from
+`p + 1` by at most `2 √p`. Equivalently,
+`(n - (p+1))² ≤ 4·p`. -/
+public theorem secp256k1_hasse :
+    let t : Nat := secp256k1_n - (secp256k1_p + 1)
+    t * t ≤ 4 * secp256k1_p := by
+  native_decide
+
 end Secp256k1
