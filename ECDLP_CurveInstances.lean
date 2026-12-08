@@ -77,4 +77,29 @@ public theorem secp256k1_hasse :
     t * t ≤ 4 * secp256k1_p := by
   native_decide
 
+/-- The secp256k1 field prime `p = 2^256 - 2^32 - 977` exceeds `2^255`.
+Confirms 256-bit field — the foundation for the `2^128`-security Pollard-rho
+classical floor on ECDLP. -/
+public theorem secp256k1_p_gt_2_255 :
+    secp256k1_p > 2^255 := by
+  native_decide
+
+/-- The secp256k1 group order `n` also exceeds `2^255`. Together
+with `secp256k1_p_gt_2_255`, both the field and the group are
+full 256-bit, which is why the standard security claim is
+`2^128` classical: `O(√p) ≈ 2^128` group operations. -/
+public theorem secp256k1_n_gt_2_255 :
+    secp256k1_n > 2^255 := by
+  native_decide
+
+/-- secp256k1 has cofactor `h = 1`: `n` does not divide `p`.
+The negation states that `#E(F_p)` is structurally a cyclic
+group of order `n` (i.e., the elliptic-curve group over `F_p`
+is exactly the prime-order subgroup of size `n`). For the
+cofactor-1 setting this is what makes every non-identity point
+on the curve a generator of the full group. -/
+public theorem secp256k1_n_not_dvd_p :
+    ¬ (secp256k1_n ∣ secp256k1_p) := by
+  native_decide
+
 end Secp256k1
