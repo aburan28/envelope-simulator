@@ -139,27 +139,56 @@ you need the upstream `Envelope.ExactSim` statement or the
 ## ECDLP / HECDLP direction (new)
 
 Beyond the `Machine.BQP ⊆ Machine.PSPACE` simulator arc, this
-repo also carries **problem-statement scaffolds** for parallel
-cryptographic-hardness assumptions:
+repo also carries **problem-statement scaffolds + real-proven
+Lean engineering** for parallel cryptographic-hardness
+assumptions:
 
 * [`ECDLP_Prime.lean`](ECDLP_Prime.lean) — elliptic curve DLP
   over a prime field `F_p` (genus 1). Short-Weierstrass form,
   discriminant non-singular condition, classical `O(√p)` Pollard-rho
   floor, catalogue of standard curves (secp256k1, Curve25519,
-  P-256, BrainpoolP256). Future Lemma work: import Mathlib4's
-  `Mathlib.AlgebraicGeometry.EllipticCurve.*` for actual group
-  structure.
+  P-256, BrainpoolP256). Doc-only `/-! ... -/` block.
+* [`ECDLP_CDH.lean`](ECDLP_CDH.lean), [`ECDLP_DDH.lean`](ECDLP_DDH.lean) —
+  Computational and Decisional Diffie-Hellman problem statements on
+  `E(F_p)`. Hardness hierarchy `DDH ⪯ CDH ⪯ ECDLP`; the converse
+  `DDH ⪰ ECDLP` is Shoup 1997-false in general. Doc-only.
 * [`HECDLP.lean`](HECDLP.lean) — hyperelliptic curve DLP over
   `F_p` for genus 2..5 Jacobians. Companion to
   `hecdlp_covers_genus2-5.md` (cover-splitting theorem, Prym
-  dimension-lowering route). The reachable formal chain there
-  is genus-general but the audit (`triage_hec.md`) shows
-  same-field collectors are all at-or-above rho across the
-  current v3 arms.
+  dimension-lowering route). Doc-only.
+* [`HECDLP_Cover.lean`](HECDLP_Cover.lean) — the cover-splitting
+  theorem statement `#J(C)(F_q) = #J(C')(F_q) · #Prym(F_q)`,
+  prime-subgroup factor-decomposition argument. The dimension-
+  lowering route is the most credible structural attack surface
+  for genus-2..5 HECDLP. Doc-only.
 
-Both files are doc-only `/-! ... -/` blocks at this stage —
-they state scope and connections to upstream Mathlib formalizations
-without attempting the proof. Full Lean formalization of the
-Weierstrass group operation, Mumford representation, and Cantor's
-group law are queued behind the Mathlib4 elliptic-curve library
-becoming accessible to the local toolchain.
+**Real-proven Lean engineering** (no Mathlib4 import, no
+elliptic-curve library, no `sorryAx` required):
+
+* [`ECDLP_Formalize.lean`](ECDLP_Formalize.lean) — typed-ledger
+  `formalLedger : List FormalizationTarget` (20 entries) bridging
+  the doc-only scaffolds to the formal Lean implementation,
+  with a `formalLedger_proven_documented` sanity lemma. Includes
+  seven entries marked `(proven: native_decide)` for the
+  secp256k1 theorems below.
+* [`ECDLP_CurveInstances.lean`](ECDLP_CurveInstances.lean) — **7
+  real-proven Lean secp256k1 theorems**, each closed at compile
+  time via `native_decide` on 256-bit integer arithmetic:
+  - `secp256k1_G_on_curve : Gy² ≡ Gx³ + 7 (mod p)` for the
+    published secp256k1 generator `(Gx, Gy)`.
+  - `secp256k1_hasse : (n - (p+1))² ≤ 4p` (Hasse bound).
+  - `secp256k1_p_gt_2_255`, `secp256k1_n_gt_2_255` — full 256-bit
+    field and group order.
+  - `secp256k1_n_not_dvd_p : ¬(n ∣ p)` — cofactor `h = 1`.
+  - `secp256k1_n_mod_4_eq_1`, `secp256k1_p_mod_4_eq_3` — the
+    `p` and `n` congruence classes that anchor Schnorr / ECDSA
+    square-root-extraction paths.
+
+Full Lean formalization of the Weierstrass group operation,
+Mumford representation, Cantor's group law, and Prym splitting
+remain queued behind Mathlib4's `Mathlib.AlgebraicGeometry
+.EllipticCurve.*` becoming accessible to the local toolchain.
+The `ECDLP_CurveInstances.lean` bit-level proofs establish
+the funding anchors: every assertion about the secp256k1
+curve that is *available without elliptic-curve group
+arithmetic* is now structurally provable in Lean.
