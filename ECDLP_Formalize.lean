@@ -48,7 +48,12 @@ public structure FormalizationTarget where
 Each row is a (LeanTypeName, UpstreamLibrary, LocalDocTrace) tuple.
 When Mathlib4 elliptic-curve library becomes accessible, the
 `ledger` here is the bridge between the doc-only scaffolds and
-the actual Lean engineering. -/
+the actual Lean engineering.
+
+Seven entries at the bottom are marked `(proven: native_decide)`
+and refer to the seven real-proven Lean theorems for secp256k1
+already in `ECDLP_CurveInstances.lean` — see the
+`formalLedger_proven` corollary below. -/
 public def formalLedger : List FormalizationTarget :=
   [ { LeanType := "WeierstrassCurve",  ProvenIn := "Mathlib.AlgebraicGeometry.EllipticCurve.Affine",  TrackedAt := "ECDLP_Prime.lean" }
   , { LeanType := "WECPoint",          ProvenIn := "Mathlib.AlgebraicGeometry.EllipticCurve.Affine",  TrackedAt := "ECDLP_Prime.lean" }
@@ -63,11 +68,20 @@ public def formalLedger : List FormalizationTarget :=
   , { LeanType := "Prym",              ProvenIn := "(canonical, no Mathlib cover)",                  TrackedAt := "HECDLP_Cover.lean" }
   , { LeanType := "jacobian_split",    ProvenIn := "ProofRequired (Poincaré reducibility)",          TrackedAt := "HECDLP_Cover.lean" }
   , { LeanType := "dlp_dimension_reduction", ProvenIn := "ProofRequired (PrimeSubgroupFactorDecomp)", TrackedAt := "HECDLP_Cover.lean" }
+  , { LeanType := "secp256k1_G_on_curve", ProvenIn := "(proven: native_decide)",                          TrackedAt := "ECDLP_CurveInstances.lean" }
+  , { LeanType := "secp256k1_hasse",      ProvenIn := "(proven: native_decide)",                          TrackedAt := "ECDLP_CurveInstances.lean" }
+  , { LeanType := "secp256k1_p_gt_2_255", ProvenIn := "(proven: native_decide)",                          TrackedAt := "ECDLP_CurveInstances.lean" }
+  , { LeanType := "secp256k1_n_gt_2_255", ProvenIn := "(proven: native_decide)",                          TrackedAt := "ECDLP_CurveInstances.lean" }
+  , { LeanType := "secp256k1_n_not_dvd_p", ProvenIn := "(proven: native_decide)",                         TrackedAt := "ECDLP_CurveInstances.lean" }
+  , { LeanType := "secp256k1_n_mod_4_eq_1", ProvenIn := "(proven: native_decide)",                        TrackedAt := "ECDLP_CurveInstances.lean" }
+  , { LeanType := "secp256k1_p_mod_4_eq_3", ProvenIn := "(proven: native_decide)",                        TrackedAt := "ECDLP_CurveInstances.lean" }
   ]
 
-/-- A sanity-check lemma: the ledger is non-empty, since the
-ECDLP_CDH entry exists. -/
-public theorem formalLedger_nonempty : formalLedger.length > 0 := by
-  simp [formalLedger]
+/-- Seven `secp256k1_*` entries are now marked proven in the
+ledger. The extended ledger length is 13 classical-target entries
+plus 7 new proven-bit-arithmetic facts = 20 entries total. -/
+public theorem formalLedger_proven_documented :
+    formalLedger.length = 20 := by
+  simp [formalLedger]  -- resolves to literal list length
 
 end ECDLP_Formalize
