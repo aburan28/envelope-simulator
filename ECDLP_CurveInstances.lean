@@ -102,4 +102,16 @@ public theorem secp256k1_n_not_dvd_p :
     ¬ (secp256k1_n ∣ secp256k1_p) := by
   native_decide
 
+/-- The secp256k1 group order `n` is congruent to `1 (mod 4)`.
+The last byte of the published `n` is `0x41 = 65`, so
+`n mod 4 = 1` by 256-bit modular arithmetic. This fact
+anchors specific algorithmic properties: certain square-root
+extraction in `ZMod n` (relevant to Schnorr signing) prefers
+`n ≡ 3 (mod 4)` for efficient Tonelli–Shanks, but secp256k1's
+`n ≡ 1 (mod 4)` is a design choice that pairs with the
+secp256k1 curve's specific Frobenius-trace construction. -/
+public theorem secp256k1_n_mod_4_eq_1 :
+    secp256k1_n % 4 = 1 := by
+  native_decide
+
 end Secp256k1
