@@ -114,4 +114,18 @@ public theorem secp256k1_n_mod_4_eq_1 :
     secp256k1_n % 4 = 1 := by
   native_decide
 
+/-- The secp256k1 field prime `p = 2^256 - 2^32 - 977` is congruent
+to `3 (mod 4)`. `2^256 mod 4 = 0` (since `2^n mod 4 = 0` for `n ≥ 2`);
+`2^32 mod 4 = 0` likewise. So `p mod 4 = (0 - 0 - 977) mod 4 =
+(-977) mod 4 = (-977 + 980) mod 4 = 3 mod 4 = 3`. This fact
+anchors the quadratic-residue structure of `F_p`: the field
+`F_p` has the simple square-root pattern `±x^{(p+1)/4}` 
+(mod `p`) for elements whose square root exists, since
+`(p+1)/4` is an integer when `p ≡ 3 (mod 4)`. This is the
+mathematical foundation of fast Schnorr-style signature
+verification in `F_p`. -/
+public theorem secp256k1_p_mod_4_eq_3 :
+    secp256k1_p % 4 = 3 := by
+  native_decide
+
 end Secp256k1
